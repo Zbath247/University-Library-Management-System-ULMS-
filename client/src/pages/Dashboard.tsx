@@ -126,7 +126,7 @@ export const BookCoverCard: React.FC<{
 };
 
 export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLoginModal }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { isStaff } = useAuth();
   const navigate = useNavigate();
 
@@ -393,7 +393,11 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
       <div className="bg-gradient-to-r from-duc-blue via-duc-accent to-duc-navy rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 text-white shadow-xl border border-duc-gold/25 flex items-center justify-center md:justify-between gap-4 animate-fadeInDown">
         <div className="w-full md:w-auto md:max-w-2xl text-center md:text-left">
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
-            {t.systemTitle}
+            {isStaff
+              ? t.systemTitle
+              : language === 'km'
+              ? 'បណ្ណាល័យសាកលវិទ្យាល័យ'
+              : 'UNIVERSITY LIBRARY'}
           </h1>
         </div>
 
