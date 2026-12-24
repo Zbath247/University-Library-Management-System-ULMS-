@@ -86,3 +86,48 @@
   animation: shimmerText 4s linear infinite;
 }
 
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-even {
+  animation: floatGentle 3.6s ease-in-out infinite;
+}
+
+.animate-float-odd {
+  animation: floatGentle 3.6s ease-in-out 1.8s infinite;
+}
+
+@keyframes shineSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  40%, 100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.animate-shine-sweep {
+  animation: shineSweep 5.5s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.52;
+    transform: scale(1.12);
+  }
+}
+
+.animate-orb-pulse {
+  animation: orbPulse 6s ease-in-out infinite;
+}
+

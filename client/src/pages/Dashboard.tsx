@@ -468,9 +468,11 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
   return (
     <div className="space-y-3 sm:space-y-5 pb-6">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-duc-blue via-duc-accent to-duc-navy rounded-2xl sm:rounded-3xl p-3 sm:p-5 lg:p-6 text-white shadow-xl border border-duc-gold/25 flex items-center justify-center md:justify-between gap-4 animate-fadeInDown">
-        <div className="w-full md:w-auto md:max-w-2xl text-center md:text-left">
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
+      <div className="relative overflow-hidden bg-gradient-to-r from-duc-blue via-duc-accent to-duc-navy rounded-2xl sm:rounded-3xl p-3 sm:p-5 lg:p-6 text-white shadow-xl border border-duc-gold/35 flex items-center justify-center md:justify-between gap-4 animate-fadeInDown">
+        {/* Luxury Ambient Shine Sweep */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-duc-gold/15 to-transparent animate-shine-sweep" />
+        <div className="w-full md:w-auto md:max-w-2xl text-center md:text-left relative z-10">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug drop-shadow-sm">
             {isStaff
               ? t.systemTitle
               : language === 'km'
@@ -675,20 +677,24 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
 
       {/* ✨ RIGHT-TO-LEFT ANIMATED SPOTLIGHT MARQUEE (FAVORITE / RECOMMENDED BOOKS) */}
       {spotlightBooks.length > 0 && (
-        <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-duc-navy via-duc-blue to-duc-navy p-3.5 sm:p-5 border border-duc-gold/30 shadow-md overflow-hidden relative">
-          <div className="flex items-center justify-between gap-2 mb-2.5 px-1">
+        <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-duc-navy via-duc-blue to-[#081529] p-3.5 sm:p-5 border border-duc-gold/40 shadow-[0_10px_35px_rgba(11,25,44,0.35)] overflow-hidden relative">
+          {/* Ambient Golden & Royal Glow Orbs */}
+          <div className="pointer-events-none absolute -top-10 -left-10 w-40 h-40 rounded-full bg-duc-gold/25 blur-2xl animate-orb-pulse" />
+          <div className="pointer-events-none absolute -bottom-12 -right-10 w-44 h-44 rounded-full bg-sky-400/20 blur-2xl animate-orb-pulse" />
+
+          <div className="flex items-center justify-between gap-2 mb-3 px-1 relative z-10">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-rose-500/20 border border-rose-400/40 flex items-center justify-center">
+              <span className="w-6 h-6 rounded-lg bg-rose-500/25 border border-rose-400/50 flex items-center justify-center shadow-sm">
                 <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400 animate-heart-pop" />
               </span>
-              <span className="text-xs sm:text-sm font-extrabold text-white tracking-tight">
+              <span className="text-xs sm:text-sm font-extrabold tracking-tight bg-gradient-to-r from-white via-amber-200 to-white bg-[length:200%_auto] bg-clip-text text-transparent animate-shimmer-text">
                 {favoriteBookIds.length > 0
                   ? 'សៀវភៅពេញនិយម & ណែនាំដោយបណ្ណាល័យ (Admin Picks)'
                   : 'សៀវភៅថ្មីៗប្រចាំបណ្ណាល័យ (New Arrivals)'}
               </span>
             </div>
             <span className="text-[10px] sm:text-xs font-semibold text-duc-gold/90 hidden sm:inline">
-              ចុចលើសៀវភៅដើម្បីមើលលម្អិត ✨
+              អូសឆ្វេង-ស្តាំ ឬចុចមើលលម្អិត ✨
             </span>
           </div>
 
@@ -720,18 +726,21 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
                 'linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%)',
             }}
           >
-            <div className="flex w-max gap-3 sm:gap-4 py-1">
+            <div className="flex w-max gap-3 sm:gap-4 py-2">
               {spotlightTrackItems.map((book, idx) => {
                 const isFav = favoriteBookIds.includes(book.id);
                 const isAvail = (book.availability?.availableCopies ?? 0) > 0;
+                const floatClass = idx % 2 === 0 ? 'animate-float-even' : 'animate-float-odd';
                 return (
                   <div
                     key={`${book.id}-${idx}`}
                     onClick={() => handleOpenPreview(book.id)}
-                    className="w-40 sm:w-48 shrink-0 bg-white/95 hover:bg-white rounded-xl p-2 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer border border-white/40 group flex flex-col justify-between"
+                    className={`w-40 sm:w-48 shrink-0 bg-white/95 hover:bg-white rounded-xl p-2 shadow-lg hover:shadow-[0_10px_25px_rgba(197,168,128,0.4)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer border border-white/50 hover:border-duc-gold group flex flex-col justify-between relative overflow-hidden ${floatClass}`}
                   >
-                    <div className="relative mb-2">
-                      <BookCoverCard book={book} className="h-28 sm:h-32 w-full" />
+                    <div className="relative mb-2 overflow-hidden rounded-lg">
+                      <BookCoverCard book={book} className="h-28 sm:h-32 w-full transition-transform duration-500 group-hover:scale-105" />
+                      {/* Subtle Glass Shine Sweep */}
+                      <div className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-shine-sweep" />
                       {isFav && (
                         <span className="absolute top-1.5 left-1.5 bg-rose-600/95 text-white p-1 rounded-full shadow-md">
                           <Heart className="w-3 h-3 fill-white" />
