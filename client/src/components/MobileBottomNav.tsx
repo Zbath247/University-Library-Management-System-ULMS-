@@ -9,7 +9,6 @@ import {
   Repeat,
   Menu,
   Globe,
-  LogIn,
   User as UserIcon,
   UserCheck,
 } from 'lucide-react';
@@ -173,8 +172,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           </span>
         </button>
 
-        {/* Profile / Login Tab */}
-        {user ? (
+        {/* Profile Tab (only shown when logged in) */}
+        {user && (
           <button
             onClick={onOpenMore}
             className="flex flex-col items-center justify-center flex-1 h-full py-1 text-center transition-colors text-slate-300 hover:text-white"
@@ -182,16 +181,6 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <UserIcon className="w-5 h-5 text-duc-gold" />
             <span className="text-[10px] leading-tight font-medium mt-1 text-slate-200 truncate max-w-[64px]">
               {user.fullName || (language === 'km' ? 'គណនី' : 'Account')}
-            </span>
-          </button>
-        ) : (
-          <button
-            onClick={onOpenLoginModal}
-            className="flex flex-col items-center justify-center flex-1 h-full py-1 text-center transition-colors text-duc-gold hover:text-amber-300"
-          >
-            <LogIn className="w-5 h-5" />
-            <span className="text-[10px] leading-tight font-semibold mt-1">
-              {t.login}
             </span>
           </button>
         )}

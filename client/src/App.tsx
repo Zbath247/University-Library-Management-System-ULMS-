@@ -16,6 +16,13 @@ import { AttendanceDesk } from './pages/AttendanceDesk';
 import { AttendanceCheckIn } from './pages/AttendanceCheckIn';
 import { Settings } from './pages/Settings';
 
+const StaffLoginTrigger: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
+  useEffect(() => {
+    onOpen();
+  }, [onOpen]);
+  return <Navigate to="/" replace />;
+};
+
 const AppContent: React.FC = () => {
   const { t } = useLanguage();
   const { isStaff } = useAuth();
@@ -57,6 +64,8 @@ const AppContent: React.FC = () => {
             <Route path="/attendance" element={isStaff ? <AttendanceDesk /> : <Navigate to="/" replace />} />
             <Route path="/reports" element={isStaff ? <Reports /> : <Navigate to="/" replace />} />
             <Route path="/settings" element={isStaff ? <Settings /> : <Navigate to="/" replace />} />
+            <Route path="/login" element={<StaffLoginTrigger onOpen={() => setIsLoginModalOpen(true)} />} />
+            <Route path="/admin" element={<StaffLoginTrigger onOpen={() => setIsLoginModalOpen(true)} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

@@ -9,7 +9,6 @@ import {
   Users,
   BarChart3,
   Globe,
-  LogIn,
   LogOut,
   X,
   Library,
@@ -138,8 +137,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenLoginMo
           </span>
         </button>
 
-        {/* User Profile Card */}
-        {user ? (
+        {/* User Profile Card (hidden for public users) */}
+        {user && (
           <div className="bg-duc-blue/90 border border-duc-gold/20 rounded-xl p-3 flex items-center justify-between gap-2 shadow-sm">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-full bg-duc-gold text-duc-navy font-bold flex items-center justify-center shrink-0 shadow text-xs">
@@ -174,17 +173,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenLoginMo
               <LogOut className="w-4 h-4" />
             </button>
           </div>
-        ) : (
-          <button
-            onClick={() => {
-              onOpenLoginModal();
-              onClose();
-            }}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-duc-gold hover:bg-amber-400 text-duc-navy font-bold text-xs shadow-md transition"
-          >
-            <LogIn className="w-4 h-4" />
-            <span>{t.login}</span>
-          </button>
         )}
       </div>
     </div>
