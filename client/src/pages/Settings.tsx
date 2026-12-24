@@ -86,6 +86,11 @@ export const Settings: React.FC = () => {
   // Shelf management input
   const [newShelf, setNewShelf] = useState('');
 
+  // Easy Location Picker state
+  const [mapInput, setMapInput] = useState('');
+  const [gettingGps, setGettingGps] = useState(false);
+  const [gpsStatus, setGpsStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
   // Fetch settings from API
   const fetchSettings = async () => {
     try {
@@ -151,25 +156,107 @@ export const Settings: React.FC = () => {
     }));
   };
 
+  // Parse Google Maps URL, DMS coordinates (e.g. 11°24'56.2"N 104°46'01.6"E), or decimal pair
+  const parseAndApplyLocation = (raw: string): boolean => {
+    const text = raw.trim();
+    if (!text) return false;
+
+    let lat: number | null = null;
+    let lng: number | null = null;
+
+    // 1. Google Maps URL patterns: @lat,lng | !3dlat!4dlng | ?q=lat,lng | ll=lat,lng
+    const urlAtMatch = text.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+    const url3d4dMatch = text.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+    const urlQueryMatch = text.match(/[?&](?:q|ll|query)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i);
+
+    if (url3d4dMatch) {
+      lat = parseFloat(url3d4dMatch[1]);
+      lng = parseFloat(url3d4dMatch[2]);
+    } else if (urlAtMatch) {
+      lat = parseFloat(urlAtMatch[1]);
+      lng = parseFloat(urlAtMatch[2]);
+    } else if (urlQueryMatch) {
+      lat = parseFloat(urlQueryMatch[1]);
+      lng = parseFloat(urlQueryMatch[2]);
+    }
+
+    // 2. DMS format: 11°24'56.2"N 104°46'01.6"E
+    if (lat === null || lng === null) {
+      const dmsRegex = /(\d+)[°\s]+(\d+)['′\s]+(\d+(?:\.\d+)?)["″\s]*([NS])[,\s]+(\d+)[°\s]+(\d+)['′\s]+(\d+(?:\.\d+)?)["″\s]*([EW])/i;
+      const dmsMatch = text.match(dmsRegex);
+      if (dmsMatch) {
+        const d1 = parseFloat(dmsMatch[1]) + parseFloat(dmsMatch[2]) / 60 + parseFloat(dmsMatch[3]) / 3600;
+        const d2 = parseFloat(dmsMatch[5]) + parseFloat(dmsMatch[6]) / 60 + parseFloat(dmsMatch[7]) / 3600;
+        lat = dmsMatch[4].toUpperCase() === 'S' ? -d1 : d1;
+        lng = dmsMatch[8].toUpperCase() === 'W' ? -d2 : d2;
+      }
+    }
+
+    // 3. Plain decimal pair: 11.415611, 104.767111
+    if (lat === null || lng === null) {
+      const decMatch = text.match(/(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/);
+      if (decMatch) {
+        lat = parseFloat(decMatch[1]);
+        lng = parseFloat(decMatch[2]);
+      }
+    }
+
+    if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+      const roundedLat = parseFloat(lat.toFixed(6));
+      const roundedLng = parseFloat(lng.toFixed(6));
+      setSettings((prev) => ({
+        ...prev,
+        libraryLatitude: roundedLat,
+        libraryLongitude: roundedLng,
+      }));
+      setGpsStatus({
+        type: 'success',
+        message: `បានទាញទីតាំងដោយជោគជ័យ៖ ${roundedLat}, ${roundedLng} (កុំភ្លេចចុច «រក្សាទុកការកំណត់» ខាងលើ!)`,
+      });
+      return true;
+    }
+
+    setGpsStatus({
+      type: 'error',
+      message: 'ទម្រង់មិនត្រឹមត្រូវទេ។ សូម Paste Link Google Maps ឬកូអរដោនេ (ឧ. 11.4156, 104.7671 ឬ 11°24\'56.2"N 104°46\'01.6"E)',
+    });
+    return false;
+  };
+
   // Get current device GPS coordinates
   const handleGetCurrentLocation = () => {
     if (!navigator.geolocation) {
-      alert('កម្មវិធីរុករករបស់អ្នកមិនគាំទ្រ Geolocation ទេ');
+      setGpsStatus({
+        type: 'error',
+        message: 'កម្មវិធីរុករករបស់អ្នកមិនគាំទ្រ Geolocation ទេ។ សូមប្រើប្រអប់ Paste ពី Google Maps ខាងក្រោមជំនួសវិញ!',
+      });
       return;
     }
+    setGettingGps(true);
+    setGpsStatus(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        const lat = parseFloat(pos.coords.latitude.toFixed(6));
+        const lng = parseFloat(pos.coords.longitude.toFixed(6));
         setSettings((prev) => ({
           ...prev,
-          libraryLatitude: parseFloat(pos.coords.latitude.toFixed(6)),
-          libraryLongitude: parseFloat(pos.coords.longitude.toFixed(6)),
+          libraryLatitude: lat,
+          libraryLongitude: lng,
         }));
-        alert(`បានយកទីតាំង GPS បច្ចុប្បន្នដោយជោគជ័យ៖ ${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`);
+        setGettingGps(false);
+        setGpsStatus({
+          type: 'success',
+          message: `បានយកទីតាំង GPS បច្ចុប្បន្នដោយជោគជ័យ៖ ${lat}, ${lng}`,
+        });
       },
-      (err) => {
-        alert('មិនអាចទាញយកទីតាំង GPS បានទេ៖ ' + err.message);
+      () => {
+        setGettingGps(false);
+        setGpsStatus({
+          type: 'error',
+          message: 'Browser មិនទាន់អនុញ្ញាតសិទ្ធិ GPS ទេ (ចុចរូបសោ 🔒 ក្បែរ Link ដើម្បី Allow Location) — ឬបងអាច Copy Link/កូអរដោនេពី Google Maps មក Paste ខាងក្រោមបានភ្លាមៗ!',
+        });
       },
-      { enableHighAccuracy: true }
+      { enableHighAccuracy: true, timeout: 10000 }
     );
   };
 
@@ -602,14 +689,15 @@ export const Settings: React.FC = () => {
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleGetCurrentLocation}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-lg transition"
+                  disabled={gettingGps}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-lg transition disabled:opacity-60"
                 >
-                  <Compass className="w-3.5 h-3.5" />
-                  <span>យកទីតាំង GPS បច្ចុប្បន្ន</span>
+                  <Compass className={`w-3.5 h-3.5 ${gettingGps ? 'animate-spin' : ''}`} />
+                  <span>{gettingGps ? 'កំពុងទាញ GPS...' : 'យកទីតាំង GPS បច្ចុប្បន្ន'}</span>
                 </button>
 
                 <a
@@ -623,6 +711,53 @@ export const Settings: React.FC = () => {
                 </a>
               </div>
             </div>
+
+            {/* Easy Smart Paste from Google Maps */}
+            <div className="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5 space-y-2">
+              <label className="block text-xs font-extrabold text-duc-blue">
+                ✨ វិធីងាយស្រួល៖ Paste Link Google Maps ឬកូអរដោនេនៅទីនេះ (បំប្លែងស្វ័យប្រវត្តិ)
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={mapInput}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setMapInput(val);
+                    if (val.includes(',') || val.includes('http') || val.includes('°')) {
+                      parseAndApplyLocation(val);
+                    }
+                  }}
+                  placeholder={`ឧ. 11.415611, 104.767111 ឬ 11°24'56.2"N 104°46'01.6"E ឬ Link Google Maps...`}
+                  className="flex-1 px-3 py-2 text-xs sm:text-sm bg-white border border-blue-200 rounded-lg focus:ring-2 focus:ring-duc-blue font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => parseAndApplyLocation(mapInput)}
+                  className="px-4 py-2 bg-duc-blue hover:bg-duc-navy text-white text-xs font-bold rounded-lg transition shrink-0"
+                >
+                  ទាញយកទីតាំង
+                </button>
+              </div>
+            </div>
+
+            {/* Inline Status Feedback */}
+            {gpsStatus && (
+              <div
+                className={`p-3 rounded-xl text-xs font-bold flex items-start gap-2 border ${
+                  gpsStatus.type === 'success'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                }`}
+              >
+                {gpsStatus.type === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                )}
+                <span>{gpsStatus.message}</span>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
@@ -672,8 +807,43 @@ export const Settings: React.FC = () => {
                   />
                   <span className="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">ម៉ែត្រ</span>
                 </div>
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {[50, 100, 150, 300, 500].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setSettings({ ...settings, geofenceRadiusMeters: r })}
+                      className={`px-2 py-0.5 text-[11px] font-bold rounded-md border transition ${
+                        settings.geofenceRadiusMeters === r
+                          ? 'bg-duc-blue text-white border-duc-blue'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {r}m
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
+
+            {/* Live Embedded Map Preview */}
+            {settings.libraryLatitude !== 0 && settings.libraryLongitude !== 0 && (
+              <div className="rounded-xl overflow-hidden border border-slate-200 shadow-inner bg-slate-100">
+                <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[11px] text-slate-600 font-bold">
+                  <span>🗺️ ផែនទីបង្ហាញទីតាំងបច្ចុប្បន្ន ({settings.libraryLatitude}, {settings.libraryLongitude})</span>
+                  <span>កាំដែន៖ {settings.geofenceRadiusMeters} ម៉ែត្រ</span>
+                </div>
+                <iframe
+                  title="Library Location Preview"
+                  width="100%"
+                  height="240"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src={`https://maps.google.com/maps?q=${settings.libraryLatitude},${settings.libraryLongitude}&z=16&output=embed`}
+                  className="border-0 block"
+                />
+              </div>
+            )}
 
             <p className="text-[11px] text-slate-400 italic">
               * កូអរដោនេ GPS នេះត្រូវបានប្រើប្រាស់សម្រាប់ផ្ទៀងផ្ទាត់ទីតាំងពេលសិស្ស-និស្សិតស្កេនកត់ត្រាវត្តមានចូល-ចេញបណ្ណាល័យជាក់ស្តែង។
