@@ -40,6 +40,7 @@ import {
   Check,
   RotateCw,
   Heart,
+  ArrowUp,
 } from 'lucide-react';
 
 // Faculty Filter Categories
@@ -163,6 +164,8 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
   const [selectedFaculty, setSelectedFaculty] = useState('ALL');
   const [selectedDepartment, setSelectedDepartment] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   // Admin-favorited books (shared across all users via SystemSetting)
   const [favoriteBookIds, setFavoriteBookIds] = useState<string[]>(() => {
@@ -204,8 +207,15 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
         setIsDeptDropdownOpen(false);
       }
     };
+    const handleScroll = () => {
+      setShowBackToTop(window.scrollY > 360);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const handleSelectFaculty = (code: string) => {
@@ -328,8 +338,23 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
     return [...base, ...base];
   }, [spotlightBooks]);
 
-  // Filter books based on selected faculty, department and search query
+  // Helper to hide "Unknown" / "មិនស្គាល់" placeholder authors
+  const getCleanAuthor = (book: any): string | null => {
+    const raw = Array.isArray(book.authors) ? book.authors[0] : book.authors;
+    const text = String(raw || '').trim();
+    if (!text) return null;
+    const lower = text.toLowerCase();
+    if (lower.includes('មិនស្គាល់') || lower === 'unknown' || lower === 'n/a') {
+      return null;
+    }
+    return text;
+  };
+
+  // Filter books based on selected faculty, department, availability and search query
   const filteredBooks = books.filter((b) => {
+    if (onlyAvailable && (b.availability?.availableCopies ?? 0) <= 0) {
+      return false;
+    }
     const catCode = b.category?.code || '';
 
     // Faculty filter
@@ -649,7 +674,7 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
                         {book.titleKhmer}
                       </h4>
                       <p className="text-[10px] text-slate-500 line-clamp-1">
-                        {Array.isArray(book.authors) ? book.authors[0] : book.authors}
+                        {getCleanAuthor(book) || book.category?.nameKhmer || book.category?.code || ''}
                       </p>
                     </div>
                   </div>
@@ -797,11 +822,30 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
               </div>
             </div>
 
-            {isStaff && (
-              <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs self-start sm:self-auto">
-                បង្ហាញសៀវភៅ <span className="font-bold text-duc-blue">{filteredBooks.length}</span> ក្បាល
-              </div>
-            )}
+            <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+              <button
+                type="button"
+                onClick={() => setOnlyAvailable((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition active:scale-95 ${
+                  onlyAvailable
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    onlyAvailable ? 'bg-white' : 'bg-emerald-500'
+                  }`}
+                />
+                <span>នៅសល់អាចខ្ចីបាន</span>
+              </button>
+
+              {isStaff && (
+                <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs">
+                  បង្ហាញសៀវភៅ <span className="font-bold text-duc-blue">{filteredBooks.length}</span> ក្បាល
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -927,12 +971,14 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
                       </p>
                     )}
 
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 line-clamp-1 flex items-center gap-1 mb-1.5 sm:mb-2">
-                      <span className="text-slate-400">អ្នកនិពន្ធ:</span>
-                      <span className="font-semibold text-slate-700 truncate">
-                        {Array.isArray(book.authors) ? book.authors[0] : book.authors}
-                      </span>
-                    </p>
+                    {getCleanAuthor(book) && (
+                      <p className="text-[10px] sm:text-[11px] text-slate-500 line-clamp-1 flex items-center gap-1 mb-1.5 sm:mb-2">
+                        <span className="text-slate-400">អ្នកនិពន្ធ:</span>
+                        <span className="font-semibold text-slate-700 truncate">
+                          {getCleanAuthor(book)}
+                        </span>
+                      </p>
+                    )}
                   </div>
 
                   {/* Actions: Preview & 1-Click Borrow */}
@@ -1107,6 +1153,18 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
             </div>
           </div>
         </div>
+      )}
+
+      {/* Floating Back-to-Top Button */}
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="ត្រឡប់ទៅខាងលើ"
+          className="fixed bottom-20 lg:bottom-6 right-4 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-duc-blue hover:bg-duc-navy text-duc-gold border border-duc-gold/40 shadow-xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 animate-fadeIn"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </button>
       )}
     </div>
   );
