@@ -330,19 +330,41 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
     return books.slice(0, 10);
   }, [books, favoriteBookIds]);
 
-  // Repeat items cleanly so marquee stays full even if Admin only picks 1-2 books
+  // Repeat items cleanly (x3) so both auto-scroll and manual left/right swipe loop infinitely
   const spotlightTrackItems = useMemo(() => {
     if (spotlightBooks.length === 0) return [];
     const base: any[] = [];
     while (base.length < 8) {
       base.push(...spotlightBooks);
     }
-    return [...base, ...base];
+    return [...base, ...base, ...base];
   }, [spotlightBooks]);
 
-  // Smooth slow auto-scroll (Right-to-Left) that also supports touch-swipe & hover pause
+  // Keep scroll position inside the middle segment for seamless infinite manual swipe & auto-scroll
+  const handleMarqueeScroll = () => {
+    const el = marqueeRef.current;
+    if (!el) return;
+    const segmentWidth = el.scrollWidth / 3;
+    if (segmentWidth <= 0) return;
+
+    if (el.scrollLeft >= segmentWidth * 2) {
+      el.scrollLeft -= segmentWidth;
+    } else if (el.scrollLeft <= 10) {
+      el.scrollLeft += segmentWidth;
+    }
+  };
+
+  // Smooth slow auto-scroll (Right-to-Left) that also supports infinite touch-swipe & hover pause
   useEffect(() => {
     if (spotlightTrackItems.length === 0) return;
+    const elInit = marqueeRef.current;
+    if (elInit) {
+      const seg = elInit.scrollWidth / 3;
+      if (seg > 0 && elInit.scrollLeft < seg) {
+        elInit.scrollLeft = seg;
+      }
+    }
+
     let rafId = 0;
     let lastTime = performance.now();
 
@@ -352,11 +374,11 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
 
       const el = marqueeRef.current;
       if (el && !marqueePausedRef.current) {
-        const halfWidth = el.scrollWidth / 2;
-        if (halfWidth > 0) {
+        const segmentWidth = el.scrollWidth / 3;
+        if (segmentWidth > 0) {
           el.scrollLeft += dt * 0.032; // ~32px/s gentle, easy-to-read pace
-          if (el.scrollLeft >= halfWidth) {
-            el.scrollLeft -= halfWidth;
+          if (el.scrollLeft >= segmentWidth * 2) {
+            el.scrollLeft -= segmentWidth;
           }
         }
       }
@@ -672,6 +694,7 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
 
           <div
             ref={marqueeRef}
+            onScroll={handleMarqueeScroll}
             onMouseEnter={() => {
               marqueePausedRef.current = true;
             }}
