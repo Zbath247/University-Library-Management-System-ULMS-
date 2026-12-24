@@ -127,7 +127,7 @@ export const translations = {
 
   en: {
     // Brand & Institution
-    institutionName: 'Digital University of Cambodia',
+    institutionName: 'DIGITAL UNIVERSITY OF CAMBODIA',
     systemTitle: 'University Library Management System',
     shortTitle: 'DUC Library',
 

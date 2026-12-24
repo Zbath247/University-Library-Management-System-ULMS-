@@ -73,3 +73,16 @@
   animation: heartPop 1.6s ease-in-out infinite;
 }
 
+@keyframes shimmerText {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.animate-shimmer-text {
+  animation: shimmerText 4s linear infinite;
+}
+
