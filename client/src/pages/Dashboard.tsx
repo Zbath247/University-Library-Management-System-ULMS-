@@ -627,6 +627,71 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
         </div>
       )}
 
+      {/* ✨ RIGHT-TO-LEFT ANIMATED SPOTLIGHT MARQUEE (FAVORITE / RECOMMENDED BOOKS) */}
+      {spotlightBooks.length > 0 && (
+        <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-duc-navy via-duc-blue to-duc-navy p-3.5 sm:p-5 border border-duc-gold/30 shadow-md overflow-hidden relative">
+          <div className="flex items-center justify-between gap-2 mb-2.5 px-1">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-rose-500/20 border border-rose-400/40 flex items-center justify-center">
+                <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400 animate-heart-pop" />
+              </span>
+              <span className="text-xs sm:text-sm font-extrabold text-white tracking-tight">
+                {favoriteBookIds.length > 0
+                  ? 'សៀវភៅពេញនិយម & ណែនាំដោយបណ្ណាល័យ (Admin Picks)'
+                  : 'សៀវភៅថ្មីៗប្រចាំបណ្ណាល័យ (New Arrivals)'}
+              </span>
+            </div>
+            <span className="text-[10px] sm:text-xs font-semibold text-duc-gold/90 hidden sm:inline">
+              ចុចលើសៀវភៅដើម្បីមើលលម្អិត ✨
+            </span>
+          </div>
+
+          <div className="overflow-hidden relative">
+            {/* Smooth Left & Right Fade Edges */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-10 bg-gradient-to-r from-duc-navy/95 to-transparent z-10" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-10 bg-gradient-to-l from-duc-navy/95 to-transparent z-10" />
+
+            <div className="animate-marquee-rtl gap-3 sm:gap-4 py-1">
+              {spotlightTrackItems.map((book, idx) => {
+                const isFav = favoriteBookIds.includes(book.id);
+                const isAvail = (book.availability?.availableCopies ?? 0) > 0;
+                return (
+                  <div
+                    key={`${book.id}-${idx}`}
+                    onClick={() => handleOpenPreview(book.id)}
+                    className="w-40 sm:w-48 shrink-0 bg-white/95 hover:bg-white rounded-xl p-2 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer border border-white/40 group flex flex-col justify-between"
+                  >
+                    <div className="relative mb-2">
+                      <BookCoverCard book={book} className="h-28 sm:h-32 w-full" />
+                      {isFav && (
+                        <span className="absolute top-1.5 left-1.5 bg-rose-600/95 text-white p-1 rounded-full shadow-md">
+                          <Heart className="w-3 h-3 fill-white" />
+                        </span>
+                      )}
+                      <span
+                        className={`absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow ${
+                          isAvail ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+                        }`}
+                      >
+                        {isAvail ? `សល់ ${book.availability?.availableCopies}` : 'អស់'}
+                      </span>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-slate-800 text-[11px] sm:text-xs line-clamp-1 group-hover:text-duc-blue transition">
+                        {book.titleKhmer}
+                      </h4>
+                      <p className="text-[10px] text-slate-500 line-clamp-1">
+                        {Array.isArray(book.authors) ? book.authors[0] : book.authors}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ========================================================================= */}
       {/* 🌟 FEATURED BOOKS & VISUAL SHOWCASE (FOR USERS & STUDENTS) */}
       {/* ========================================================================= */}
@@ -667,71 +732,6 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
             )}
           </div>
         </div>
-
-        {/* ✨ RIGHT-TO-LEFT ANIMATED SPOTLIGHT MARQUEE (FAVORITE / RECOMMENDED BOOKS) */}
-        {spotlightBooks.length > 0 && (
-          <div className="rounded-2xl bg-gradient-to-r from-duc-navy via-duc-blue to-duc-navy p-3 sm:p-4 border border-duc-gold/30 shadow-md overflow-hidden relative">
-            <div className="flex items-center justify-between gap-2 mb-2.5 px-1">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-rose-500/20 border border-rose-400/40 flex items-center justify-center">
-                  <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400 animate-heart-pop" />
-                </span>
-                <span className="text-xs sm:text-sm font-extrabold text-white tracking-tight">
-                  {favoriteBookIds.length > 0
-                    ? 'សៀវភៅពេញនិយម & ណែនាំដោយបណ្ណាល័យ (Admin Picks)'
-                    : 'សៀវភៅថ្មីៗប្រចាំបណ្ណាល័យ (New Arrivals)'}
-                </span>
-              </div>
-              <span className="text-[10px] sm:text-xs font-semibold text-duc-gold/90 hidden sm:inline">
-                ចុចលើសៀវភៅដើម្បីមើលលម្អិត ✨
-              </span>
-            </div>
-
-            <div className="overflow-hidden relative">
-              {/* Smooth Left & Right Fade Edges */}
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-10 bg-gradient-to-r from-duc-navy/95 to-transparent z-10" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-10 bg-gradient-to-l from-duc-navy/95 to-transparent z-10" />
-
-              <div className="animate-marquee-rtl gap-3 sm:gap-4 py-1">
-                {spotlightTrackItems.map((book, idx) => {
-                  const isFav = favoriteBookIds.includes(book.id);
-                  const isAvail = (book.availability?.availableCopies ?? 0) > 0;
-                  return (
-                    <div
-                      key={`${book.id}-${idx}`}
-                      onClick={() => handleOpenPreview(book.id)}
-                      className="w-40 sm:w-48 shrink-0 bg-white/95 hover:bg-white rounded-xl p-2 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer border border-white/40 group flex flex-col justify-between"
-                    >
-                      <div className="relative mb-2">
-                        <BookCoverCard book={book} className="h-28 sm:h-32 w-full" />
-                        {isFav && (
-                          <span className="absolute top-1.5 left-1.5 bg-rose-600/95 text-white p-1 rounded-full shadow-md">
-                            <Heart className="w-3 h-3 fill-white" />
-                          </span>
-                        )}
-                        <span
-                          className={`absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow ${
-                            isAvail ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
-                          }`}
-                        >
-                          {isAvail ? `សល់ ${book.availability?.availableCopies}` : 'អស់'}
-                        </span>
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-slate-800 text-[11px] sm:text-xs line-clamp-1 group-hover:text-duc-blue transition">
-                          {book.titleKhmer}
-                        </h4>
-                        <p className="text-[10px] text-slate-500 line-clamp-1">
-                          {Array.isArray(book.authors) ? book.authors[0] : book.authors}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Faculty Filter Category Pills & Department Selector */}
         <div className="space-y-2.5 sm:space-y-3">
