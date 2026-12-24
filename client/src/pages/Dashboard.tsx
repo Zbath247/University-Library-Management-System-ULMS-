@@ -392,9 +392,6 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-duc-blue via-duc-accent to-duc-navy rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 text-white shadow-xl border border-duc-gold/25 flex items-center justify-between gap-4 animate-fadeInDown">
         <div className="max-w-2xl">
-          <span className="inline-block px-2.5 py-0.5 sm:px-3 sm:py-1 bg-duc-gold/20 text-duc-gold border border-duc-gold/40 text-[11px] sm:text-xs font-bold rounded-full mb-1.5 sm:mb-2 shadow-xs">
-            {t.institutionName}
-          </span>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
             {t.systemTitle}
           </h1>
