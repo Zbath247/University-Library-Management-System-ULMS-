@@ -62,11 +62,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenLoginMo
       <div className="p-4 sm:p-5 border-b border-duc-gold/25 bg-gradient-to-b from-duc-navy/60 to-transparent">
         <div className="flex items-center justify-between">
           <Link to="/" onClick={onClose} className="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1">
-            <div className="p-1 rounded-xl bg-white/10 group-hover:bg-white/20 transition-all duration-300 group-hover:scale-105 shadow-sm shrink-0">
+            <div className="relative p-1.5 rounded-2xl bg-gradient-to-br from-duc-gold/30 via-white/10 to-duc-navy/60 border border-duc-gold/50 shadow-[0_0_16px_rgba(197,168,128,0.35)] group-hover:border-duc-gold transition-all duration-300 group-hover:scale-105 shrink-0">
               <img
                 src="/logo.png"
                 alt="DUC Logo"
-                className="w-11 h-11 xl:w-12 xl:h-12 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105"
+                className="w-11 h-11 xl:w-12 xl:h-12 object-contain animate-pulseGlow transition-transform duration-300 group-hover:scale-105"
               />
             </div>
             <div className="min-w-0 flex-1">

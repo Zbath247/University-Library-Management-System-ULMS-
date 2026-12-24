@@ -401,11 +401,11 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
         </div>
 
         {/* University Official Crest */}
-        <div className="hidden md:flex flex-col items-center justify-center p-3.5 bg-white/10 rounded-2xl border border-white/20 backdrop-blur-md shadow-inner shrink-0 text-center transition-all duration-300 hover:scale-105">
+        <div className="hidden md:flex flex-col items-center justify-center p-3.5 bg-gradient-to-br from-duc-gold/25 via-white/10 to-duc-navy/50 rounded-2xl border border-duc-gold/45 backdrop-blur-md shadow-[0_0_22px_rgba(197,168,128,0.3)] shrink-0 text-center transition-all duration-300 hover:scale-105">
           <img
             src="/logo.png"
             alt="Digital University of Cambodia Official Crest"
-            className="w-16 h-16 lg:w-20 lg:h-20 object-contain drop-shadow-xl"
+            className="w-16 h-16 lg:w-20 lg:h-20 object-contain animate-pulseGlow"
           />
         </div>
       </div>
