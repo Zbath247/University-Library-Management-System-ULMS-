@@ -191,6 +191,9 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
 
   const [isDeptDropdownOpen, setIsDeptDropdownOpen] = useState(false);
   const deptDropdownRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const marqueePausedRef = useRef(false);
+  const marqueeResumeTimerRef = useRef<number | null>(null);
 
   const selectedDepartmentLabel = useMemo(() => {
     if (selectedDepartment === 'ALL') {
@@ -336,6 +339,38 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
     }
     return [...base, ...base];
   }, [spotlightBooks]);
+
+  // Smooth slow auto-scroll (Right-to-Left) that also supports touch-swipe & hover pause
+  useEffect(() => {
+    if (spotlightTrackItems.length === 0) return;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(now - lastTime, 64);
+      lastTime = now;
+
+      const el = marqueeRef.current;
+      if (el && !marqueePausedRef.current) {
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth > 0) {
+          el.scrollLeft += dt * 0.032; // ~32px/s gentle, easy-to-read pace
+          if (el.scrollLeft >= halfWidth) {
+            el.scrollLeft -= halfWidth;
+          }
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (marqueeResumeTimerRef.current) {
+        window.clearTimeout(marqueeResumeTimerRef.current);
+      }
+    };
+  }, [spotlightTrackItems.length]);
 
   // Helper to hide "Unknown" / "មិនស្គាល់" placeholder authors
   const getCleanAuthor = (book: any): string | null => {
@@ -635,12 +670,34 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
             </span>
           </div>
 
-          <div className="overflow-hidden relative">
-            {/* Smooth Left & Right Fade Edges */}
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-10 bg-gradient-to-r from-duc-navy/95 to-transparent z-10" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-10 bg-gradient-to-l from-duc-navy/95 to-transparent z-10" />
-
-            <div className="animate-marquee-rtl gap-3 sm:gap-4 py-1">
+          <div
+            ref={marqueeRef}
+            onMouseEnter={() => {
+              marqueePausedRef.current = true;
+            }}
+            onMouseLeave={() => {
+              marqueePausedRef.current = false;
+            }}
+            onTouchStart={() => {
+              if (marqueeResumeTimerRef.current) {
+                window.clearTimeout(marqueeResumeTimerRef.current);
+              }
+              marqueePausedRef.current = true;
+            }}
+            onTouchEnd={() => {
+              marqueeResumeTimerRef.current = window.setTimeout(() => {
+                marqueePausedRef.current = false;
+              }, 1500);
+            }}
+            className="overflow-x-auto scrollbar-none relative"
+            style={{
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%)',
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%)',
+            }}
+          >
+            <div className="flex w-max gap-3 sm:gap-4 py-1">
               {spotlightTrackItems.map((book, idx) => {
                 const isFav = favoriteBookIds.includes(book.id);
                 const isAvail = (book.availability?.availableCopies ?? 0) > 0;
