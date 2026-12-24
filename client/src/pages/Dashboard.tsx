@@ -39,6 +39,7 @@ import {
   ChevronDown,
   Check,
   RotateCw,
+  Heart,
 } from 'lucide-react';
 
 // Faculty Filter Categories
@@ -163,6 +164,16 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
   const [selectedDepartment, setSelectedDepartment] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Admin-favorited books (shared across all users via SystemSetting)
+  const [favoriteBookIds, setFavoriteBookIds] = useState<string[]>(() => {
+    try {
+      const c = localStorage.getItem('duc_favorite_books_cache');
+      return c ? JSON.parse(c) : [];
+    } catch {
+      return [];
+    }
+  });
+
   // Book Detail Preview Modal
   const [previewBook, setPreviewBook] = useState<any | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -248,6 +259,15 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
             localStorage.setItem('duc_featured_books_cache', JSON.stringify(items));
           } catch {}
         }
+
+        const favRes = await api.get('/settings/favorites').catch(() => null);
+        const favIds = favRes?.data?.data?.favoriteBookIds;
+        if (isMounted && Array.isArray(favIds)) {
+          setFavoriteBookIds(favIds);
+          try {
+            localStorage.setItem('duc_favorite_books_cache', JSON.stringify(favIds));
+          } catch {}
+        }
       } catch (err) {
         console.error('Failed to load books for showcase', err);
       } finally {
@@ -257,6 +277,46 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
     fetchBooks();
     return () => { isMounted = false; };
   }, []);
+
+  // Admin-only toggle favorite heart on a book
+  const handleToggleFavorite = async (bookId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isStaff) return;
+
+    const wasFav = favoriteBookIds.includes(bookId);
+    const optimistic = wasFav
+      ? favoriteBookIds.filter((id) => id !== bookId)
+      : [bookId, ...favoriteBookIds];
+
+    setFavoriteBookIds(optimistic);
+    try {
+      localStorage.setItem('duc_favorite_books_cache', JSON.stringify(optimistic));
+    } catch {}
+
+    try {
+      const res = await api.post(`/settings/favorites/${bookId}`);
+      const serverIds = res.data?.data?.favoriteBookIds;
+      if (Array.isArray(serverIds)) {
+        setFavoriteBookIds(serverIds);
+        try {
+          localStorage.setItem('duc_favorite_books_cache', JSON.stringify(serverIds));
+        } catch {}
+      }
+    } catch (err) {
+      console.error('Failed to toggle favorite book:', err);
+    }
+  };
+
+  // Spotlight books for Right-to-Left Marquee (Admin favorites first, fallback to latest books)
+  const spotlightBooks = useMemo(() => {
+    if (books.length === 0) return [];
+    const favSet = new Set(favoriteBookIds);
+    const favBooks = books.filter((b) => favSet.has(b.id));
+    if (favBooks.length > 0) {
+      return favBooks;
+    }
+    return books.slice(0, 10);
+  }, [books, favoriteBookIds]);
 
   // Filter books based on selected faculty, department and search query
   const filteredBooks = books.filter((b) => {
@@ -565,6 +625,67 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
           </div>
         </div>
 
+        {/* ✨ RIGHT-TO-LEFT ANIMATED SPOTLIGHT MARQUEE (FAVORITE / RECOMMENDED BOOKS) */}
+        {spotlightBooks.length > 0 && (
+          <div className="rounded-2xl bg-gradient-to-r from-duc-navy via-duc-blue to-duc-navy p-3 sm:p-4 border border-duc-gold/30 shadow-md overflow-hidden relative">
+            <div className="flex items-center justify-between gap-2 mb-2.5 px-1">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-rose-500/20 border border-rose-400/40 flex items-center justify-center">
+                  <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400 animate-heart-pop" />
+                </span>
+                <span className="text-xs sm:text-sm font-extrabold text-white tracking-tight">
+                  {favoriteBookIds.length > 0
+                    ? 'សៀវភៅពេញនិយម & ណែនាំដោយបណ្ណាល័យ (Admin Picks)'
+                    : 'សៀវភៅថ្មីៗប្រចាំបណ្ណាល័យ (New Arrivals)'}
+                </span>
+              </div>
+              <span className="text-[10px] sm:text-xs font-semibold text-duc-gold/90 hidden sm:inline">
+                ចុចលើសៀវភៅដើម្បីមើលលម្អិត ✨
+              </span>
+            </div>
+
+            <div className="overflow-hidden relative">
+              <div className="animate-marquee-rtl gap-3 sm:gap-4 py-1">
+                {[...spotlightBooks, ...spotlightBooks].map((book, idx) => {
+                  const isFav = favoriteBookIds.includes(book.id);
+                  const isAvail = (book.availability?.availableCopies ?? 0) > 0;
+                  return (
+                    <div
+                      key={`${book.id}-${idx}`}
+                      onClick={() => handleOpenPreview(book.id)}
+                      className="w-40 sm:w-48 shrink-0 bg-white/95 hover:bg-white rounded-xl p-2 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer border border-white/40 group flex flex-col justify-between"
+                    >
+                      <div className="relative mb-2">
+                        <BookCoverCard book={book} className="h-28 sm:h-32 w-full" />
+                        {isFav && (
+                          <span className="absolute top-1.5 left-1.5 bg-rose-600/95 text-white p-1 rounded-full shadow-md">
+                            <Heart className="w-3 h-3 fill-white" />
+                          </span>
+                        )}
+                        <span
+                          className={`absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow ${
+                            isAvail ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+                          }`}
+                        >
+                          {isAvail ? `សល់ ${book.availability?.availableCopies}` : 'អស់'}
+                        </span>
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 text-[11px] sm:text-xs line-clamp-1 group-hover:text-duc-blue transition">
+                          {book.titleKhmer}
+                        </h4>
+                        <p className="text-[10px] text-slate-500 line-clamp-1">
+                          {Array.isArray(book.authors) ? book.authors[0] : book.authors}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Faculty Filter Category Pills & Department Selector */}
         <div className="space-y-2.5 sm:space-y-3">
           <div className="-mx-1 px-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 scrollbar-none">
@@ -703,10 +824,15 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
             {filteredBooks.map((book) => {
               const isAvail = (book.availability?.availableCopies ?? 0) > 0;
+              const isFavorite = favoriteBookIds.includes(book.id);
               return (
                 <div
                   key={book.id}
-                  className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 p-2.5 sm:p-3.5 flex flex-col justify-between group"
+                  className={`bg-white rounded-xl sm:rounded-2xl border shadow-xs hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 p-2.5 sm:p-3.5 flex flex-col justify-between group relative overflow-hidden ${
+                    isFavorite
+                      ? 'border-rose-300 ring-1 ring-rose-200/70'
+                      : 'border-slate-200/90 hover:border-duc-gold/60'
+                  }`}
                 >
                   <div>
                     {/* Visual Book Cover with 3D Effect */}
@@ -738,6 +864,39 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
                           <span>ខ្ចីអស់</span>
                         )}
                       </span>
+
+                      {/* Heart Badge / Admin Favorite Toggle */}
+                      {isStaff ? (
+                        <button
+                          type="button"
+                          onClick={(e) => handleToggleFavorite(book.id, e)}
+                          title={
+                            isFavorite
+                              ? 'ដកចេញពីសៀវភៅពេញចិត្ត'
+                              : 'ចុច ❤️ ដើម្បីណែនាំសៀវភៅនេះនៅរបារខាងលើ'
+                          }
+                          className={`absolute bottom-2 right-2 p-1.5 sm:p-2 rounded-full shadow-lg backdrop-blur-md transition-all duration-200 active:scale-90 z-10 ${
+                            isFavorite
+                              ? 'bg-rose-600 text-white ring-2 ring-white/80'
+                              : 'bg-white/90 hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200'
+                          }`}
+                        >
+                          <Heart
+                            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
+                              isFavorite ? 'fill-white animate-heart-pop' : ''
+                            }`}
+                          />
+                        </button>
+                      ) : (
+                        isFavorite && (
+                          <span
+                            title="ណែនាំដោយបណ្ណាល័យ"
+                            className="absolute bottom-2 right-2 p-1.5 rounded-full bg-rose-600/95 text-white shadow-lg ring-2 ring-white/80 z-10"
+                          >
+                            <Heart className="w-3.5 h-3.5 fill-white animate-heart-pop" />
+                          </span>
+                        )
+                      )}
                     </div>
 
                     {/* Book Metadata */}

@@ -40,3 +40,36 @@
   background: #94a3b8;
 }
 
+/* Smooth Right-to-Left Book Spotlight Marquee */
+@keyframes marqueeRtl {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: marqueeRtl 36s linear infinite;
+}
+
+.animate-marquee-rtl:hover {
+  animation-play-state: paused;
+}
+
+@keyframes heartPop {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+.animate-heart-pop {
+  animation: heartPop 1.6s ease-in-out infinite;
+}
+

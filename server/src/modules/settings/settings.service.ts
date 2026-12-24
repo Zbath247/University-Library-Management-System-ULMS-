@@ -120,6 +120,39 @@ export class SettingsService {
   }
 
   /**
+   * Get list of Admin-favorited book IDs
+   */
+  static async getFavoriteBookIds(): Promise<string[]> {
+    try {
+      const row = await prisma.systemSetting.findUnique({
+        where: { key: 'favoriteBookIds' },
+      });
+      if (!row?.value) return [];
+      const parsed = JSON.parse(row.value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Toggle a book ID in Admin-favorited books list
+   */
+  static async toggleFavoriteBook(bookId: string): Promise<{ favoriteBookIds: string[]; isFavorite: boolean }> {
+    const current = await this.getFavoriteBookIds();
+    const exists = current.includes(bookId);
+    const next = exists ? current.filter((id) => id !== bookId) : [bookId, ...current];
+
+    await prisma.systemSetting.upsert({
+      where: { key: 'favoriteBookIds' },
+      update: { value: JSON.stringify(next) },
+      create: { key: 'favoriteBookIds', value: JSON.stringify(next) },
+    });
+
+    return { favoriteBookIds: next, isFavorite: !exists };
+  }
+
+  /**
    * Helper to get max renewals allowed.
    */
   static async getMaxRenewals(): Promise<number> {

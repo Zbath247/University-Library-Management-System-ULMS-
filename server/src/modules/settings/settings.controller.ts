@@ -40,5 +40,27 @@ export class SettingsController {
       res.status(500).json({ success: false, error: err.message || 'Failed to update settings' });
     }
   }
+
+  static async getFavorites(_req: Request, res: Response) {
+    try {
+      const favoriteBookIds = await SettingsService.getFavoriteBookIds();
+      res.json({ success: true, data: { favoriteBookIds } });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message || 'Failed to fetch favorites' });
+    }
+  }
+
+  static async toggleFavorite(req: Request, res: Response) {
+    try {
+      const bookId = String(req.params.bookId || '').trim();
+      if (!bookId) {
+        return res.status(400).json({ success: false, error: 'bookId is required' });
+      }
+      const result = await SettingsService.toggleFavoriteBook(bookId);
+      res.json({ success: true, data: result });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message || 'Failed to toggle favorite' });
+    }
+  }
 }
 
