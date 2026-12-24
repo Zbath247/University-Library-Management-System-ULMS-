@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://university-library-management-system-ulms.onrender.com/api/:path*"
+      "destination": "https://duc-ulms-backend.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
