@@ -662,7 +662,7 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
       {/* ========================================================================= */}
       {/* 🌟 FEATURED BOOKS & VISUAL SHOWCASE (FOR USERS & STUDENTS) */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-3.5 sm:p-6 lg:p-7 shadow-sm space-y-4 sm:space-y-6">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-2 sm:p-5 lg:p-6 shadow-sm space-y-3.5 sm:space-y-5">
         {/* Showcase Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-3.5 sm:pb-5">
           <div>
@@ -816,13 +816,13 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
                 កំពុងទាញយកទិន្នន័យពី Server បណ្ណាល័យ (កុំបារម្ភ ប្រព័ន្ធនឹងបង្ហាញភ្លាមៗ)...
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <div
                   key={i}
-                  className="bg-slate-50/80 rounded-xl sm:rounded-2xl border border-slate-200/80 p-2.5 sm:p-3.5 space-y-3 animate-pulse"
+                  className="bg-slate-50/80 rounded-xl sm:rounded-2xl border border-slate-200/80 p-2 sm:p-3 space-y-3 animate-pulse"
                 >
-                  <div className="h-36 sm:h-52 w-full bg-slate-200/70 rounded-lg sm:rounded-xl" />
+                  <div className="h-44 sm:h-56 w-full bg-slate-200/70 rounded-lg sm:rounded-xl" />
                   <div className="h-3 bg-slate-200 rounded w-4/5" />
                   <div className="h-2 bg-slate-200/80 rounded w-1/2" />
                   <div className="h-7 bg-slate-200/60 rounded-lg mt-2" />
@@ -837,14 +837,14 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
             <p className="text-xs text-slate-400 mt-1">សូមសាកល្បងជ្រើសរើសមហាវិទ្យាល័យ ឬពាក្យគន្លឹះផ្សេងទៀត</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4">
             {filteredBooks.map((book) => {
               const isAvail = (book.availability?.availableCopies ?? 0) > 0;
               const isFavorite = favoriteBookIds.includes(book.id);
               return (
                 <div
                   key={book.id}
-                  className={`bg-white rounded-xl sm:rounded-2xl border shadow-xs hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 p-2.5 sm:p-3.5 flex flex-col justify-between group relative overflow-hidden ${
+                  className={`bg-white rounded-xl sm:rounded-2xl border shadow-xs hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 p-2 sm:p-3 flex flex-col justify-between group relative overflow-hidden ${
                     isFavorite
                       ? 'border-rose-300 ring-1 ring-rose-200/70'
                       : 'border-slate-200/90 hover:border-duc-gold/60'
@@ -856,7 +856,7 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
                       onClick={() => handleOpenPreview(book.id)}
                       className="cursor-pointer mb-2 sm:mb-3 relative"
                     >
-                      <BookCoverCard book={book} className="h-36 sm:h-52 w-full" />
+                      <BookCoverCard book={book} className="h-44 sm:h-56 w-full" />
 
                       {/* Floating Category Tag */}
                       <span className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 text-[8px] sm:text-[10px] font-bold text-white bg-slate-900/80 backdrop-blur-md px-1.5 py-0.5 rounded shadow-xs max-w-[85px] sm:max-w-[140px] truncate">
