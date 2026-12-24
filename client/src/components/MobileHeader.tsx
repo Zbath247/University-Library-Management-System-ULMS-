@@ -23,7 +23,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = () => {
             />
           </div>
           <div className="min-w-0 text-left">
-            <div className="font-black text-sm sm:text-base leading-normal py-0.5 uppercase tracking-wider truncate bg-gradient-to-r from-white via-amber-200 to-white bg-[length:200%_auto] bg-clip-text text-transparent animate-shimmer-text drop-shadow-sm">
+            <div className="font-black text-[17px] sm:text-xl leading-normal py-0.5 uppercase tracking-wide truncate bg-gradient-to-r from-white via-amber-200 to-white bg-[length:200%_auto] bg-clip-text text-transparent animate-shimmer-text drop-shadow-sm">
               {t.institutionName}
             </div>
           </div>

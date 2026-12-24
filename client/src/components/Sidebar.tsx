@@ -70,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onOpenLoginMo
               />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="font-black text-[13px] xl:text-[14px] leading-normal py-0.5 uppercase tracking-wide bg-gradient-to-r from-white via-amber-200 to-white bg-[length:200%_auto] bg-clip-text text-transparent animate-shimmer-text truncate">
+              <h1 className="font-black text-[15px] xl:text-base leading-normal py-0.5 uppercase tracking-wide bg-gradient-to-r from-white via-amber-200 to-white bg-[length:200%_auto] bg-clip-text text-transparent animate-shimmer-text truncate">
                 {t.institutionName}
               </h1>
             </div>
