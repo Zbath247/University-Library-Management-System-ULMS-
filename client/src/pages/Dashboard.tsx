@@ -785,9 +785,11 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
               </div>
             </div>
 
-            <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs self-start sm:self-auto">
-              បង្ហាញសៀវភៅ <span className="font-bold text-duc-blue">{filteredBooks.length}</span> ក្បាល
-            </div>
+            {isStaff && (
+              <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs self-start sm:self-auto">
+                បង្ហាញសៀវភៅ <span className="font-bold text-duc-blue">{filteredBooks.length}</span> ក្បាល
+              </div>
+            )}
           </div>
         </div>
 
