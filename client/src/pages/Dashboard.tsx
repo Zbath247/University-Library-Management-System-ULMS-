@@ -367,6 +367,7 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
 
     let rafId = 0;
     let lastTime = performance.now();
+    let carry = 0;
 
     const step = (now: number) => {
       const dt = Math.min(now - lastTime, 64);
@@ -376,11 +377,18 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
       if (el && !marqueePausedRef.current) {
         const segmentWidth = el.scrollWidth / 3;
         if (segmentWidth > 0) {
-          el.scrollLeft += dt * 0.032; // ~32px/s gentle, easy-to-read pace
-          if (el.scrollLeft >= segmentWidth * 2) {
-            el.scrollLeft -= segmentWidth;
+          carry += dt * 0.04; // ~40px/s smooth pace; accumulate sub-pixels so mobile integer scrollLeft always advances
+          if (carry >= 1) {
+            const px = Math.floor(carry);
+            carry -= px;
+            el.scrollLeft += px;
+            if (el.scrollLeft >= segmentWidth * 2) {
+              el.scrollLeft -= segmentWidth;
+            }
           }
         }
+      } else {
+        carry = 0;
       }
       rafId = requestAnimationFrame(step);
     };
@@ -701,11 +709,15 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
           <div
             ref={marqueeRef}
             onScroll={handleMarqueeScroll}
-            onMouseEnter={() => {
-              marqueePausedRef.current = true;
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') {
+                marqueePausedRef.current = true;
+              }
             }}
-            onMouseLeave={() => {
-              marqueePausedRef.current = false;
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') {
+                marqueePausedRef.current = false;
+              }
             }}
             onTouchStart={() => {
               if (marqueeResumeTimerRef.current) {
@@ -716,7 +728,10 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
             onTouchEnd={() => {
               marqueeResumeTimerRef.current = window.setTimeout(() => {
                 marqueePausedRef.current = false;
-              }, 1500);
+              }, 1200);
+            }}
+            onTouchCancel={() => {
+              marqueePausedRef.current = false;
             }}
             className="overflow-x-auto scrollbar-none relative"
             style={{
