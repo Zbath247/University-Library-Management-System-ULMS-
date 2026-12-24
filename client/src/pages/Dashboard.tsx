@@ -328,19 +328,6 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
     return [...base, ...base];
   }, [spotlightBooks]);
 
-  // Live Library Open/Closed Status (Mon-Fri 7:30-18:30, Sat-Sun 8:00-17:00)
-  const libraryStatus = useMemo(() => {
-    const now = new Date();
-    const day = now.getDay(); // 0=Sun, 6=Sat
-    const mins = now.getHours() * 60 + now.getMinutes();
-    const isWeekend = day === 0 || day === 6;
-    const openMins = isWeekend ? 8 * 60 : 7 * 60 + 30;
-    const closeMins = isWeekend ? 17 * 60 : 18 * 60 + 30;
-    const isOpenNow = mins >= openMins && mins < closeMins;
-    const hoursLabel = isWeekend ? '8:00 - 17:00' : '7:30 - 18:30';
-    return { isOpenNow, hoursLabel };
-  }, []);
-
   // Filter books based on selected faculty, department and search query
   const filteredBooks = books.filter((b) => {
     const catCode = b.category?.code || '';
@@ -411,26 +398,6 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
             {t.systemTitle}
           </h1>
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur-sm ${
-                libraryStatus.isOpenNow
-                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
-                  : 'bg-rose-500/20 text-rose-200 border-rose-400/40'
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  libraryStatus.isOpenNow ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'
-                }`}
-              />
-              <span>
-                {libraryStatus.isOpenNow
-                  ? `កំពុងបើកទទួលនិស្សិត (${libraryStatus.hoursLabel})`
-                  : `បិទបណ្ណាល័យបណ្ដោះអាសន្ន • ម៉ោងបើក ${libraryStatus.hoursLabel}`}
-              </span>
-            </span>
-          </div>
         </div>
 
         {/* University Official Crest */}
