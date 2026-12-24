@@ -164,7 +164,6 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
   const [selectedFaculty, setSelectedFaculty] = useState('ALL');
   const [selectedDepartment, setSelectedDepartment] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   // Admin-favorited books (shared across all users via SystemSetting)
@@ -350,11 +349,8 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
     return text;
   };
 
-  // Filter books based on selected faculty, department, availability and search query
+  // Filter books based on selected faculty, department and search query
   const filteredBooks = books.filter((b) => {
-    if (onlyAvailable && (b.availability?.availableCopies ?? 0) <= 0) {
-      return false;
-    }
     const catCode = b.category?.code || '';
 
     // Faculty filter
@@ -822,30 +818,11 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
               </div>
             </div>
 
-            <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-              <button
-                type="button"
-                onClick={() => setOnlyAvailable((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition active:scale-95 ${
-                  onlyAvailable
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'
-                }`}
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    onlyAvailable ? 'bg-white' : 'bg-emerald-500'
-                  }`}
-                />
-                <span>នៅសល់អាចខ្ចីបាន</span>
-              </button>
-
-              {isStaff && (
-                <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs">
-                  បង្ហាញសៀវភៅ <span className="font-bold text-duc-blue">{filteredBooks.length}</span> ក្បាល
-                </div>
-              )}
-            </div>
+            {isStaff && (
+              <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs self-start sm:self-auto">
+                បង្ហាញសៀវភៅ <span className="font-bold text-duc-blue">{filteredBooks.length}</span> ក្បាល
+              </div>
+            )}
           </div>
         </div>
 
