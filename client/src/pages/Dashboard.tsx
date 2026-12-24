@@ -675,9 +675,6 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
                 សៀវភៅលេចធ្លោ & ឯកសារសិក្សាថ្មីៗ <span className="hidden sm:inline text-slate-400 font-semibold text-sm">(Featured Books)</span>
               </h2>
             </div>
-            <p className="text-[11px] sm:text-sm text-slate-500 leading-tight">
-              ស្វែងរកសៀវភៅតាមដេប៉ាតឺម៉ង់ និងចុចប៊ូតុង «ស្នើសុំខ្ចី» ដើម្បីកក់ទុក ឬខ្ចីភ្លាមៗ
-            </p>
           </div>
 
           {/* Quick Search on Dashboard */}
