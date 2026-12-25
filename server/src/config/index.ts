@@ -16,6 +16,9 @@ const envSchema = z.object({
   SCAN_STORAGE_PATH: z.string().default('./storage/scans'),
   GEMINI_API_KEY: z.string().optional().default(''),
   GOOGLE_BOOKS_API_KEY: z.string().optional().default(''),
+  CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
+  CLOUDINARY_API_KEY: z.string().optional().default(''),
+  CLOUDINARY_API_SECRET: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);

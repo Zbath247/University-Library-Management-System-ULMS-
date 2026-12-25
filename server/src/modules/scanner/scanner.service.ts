@@ -9,6 +9,7 @@ import { GoogleBooksProvider, OpenLibraryProvider } from './adapters/isbn.adapte
 import { DuplicateService } from './services/duplicate.service';
 import { IsbnUtils } from './utils/isbn.utils';
 import { config } from '../../config';
+import { CloudinaryService } from '../../utils/cloudinary.service';
 
 export class ScannerService {
   static async createSession(userId: string) {
@@ -473,26 +474,41 @@ export class ScannerService {
       return { book, copy, alreadySaved: true };
     }
 
+    // Upload scanned cover image to Cloudinary BEFORE opening the DB transaction
+    let preparedCoverUrl = bookData.coverImageUrl || null;
+    if (
+      !(mode === 'ADD_COPY_TO_EXISTING' && existingBookId) &&
+      (!preparedCoverUrl || preparedCoverUrl.includes('/scan-sessions/')) &&
+      session.images?.length
+    ) {
+      const coverImage = session.images.find((img) => img.imageType === ScanImageType.COVER) || session.images[0];
+      if (coverImage && fs.existsSync(coverImage.filePath)) {
+        try {
+          const buffer = fs.readFileSync(coverImage.filePath);
+          const mime = coverImage.mimeType || 'image/jpeg';
+          if (CloudinaryService.isConfigured()) {
+            try {
+              preparedCoverUrl = await CloudinaryService.uploadBuffer(buffer, mime, 'duc-ulms-covers');
+            } catch (cloudErr) {
+              console.warn('Cloudinary upload failed, falling back to base64:', cloudErr);
+              preparedCoverUrl = `data:${mime};base64,${buffer.toString('base64')}`;
+            }
+          } else {
+            preparedCoverUrl = `data:${mime};base64,${buffer.toString('base64')}`;
+          }
+        } catch (err) {
+          console.warn('Failed to process scanned cover image:', err);
+        }
+      }
+    }
+
     return prisma.$transaction(async (tx) => {
       let bookId: string;
 
       if (mode === 'ADD_COPY_TO_EXISTING' && existingBookId) {
         bookId = existingBookId;
       } else {
-        // Automatically retain scanned cover image as persistent base64 data URL if none or transient was set
-        let finalCoverUrl = bookData.coverImageUrl || null;
-        if ((!finalCoverUrl || finalCoverUrl.includes('/scan-sessions/')) && session.images?.length) {
-          const coverImage = session.images.find((img) => img.imageType === ScanImageType.COVER) || session.images[0];
-          if (coverImage && fs.existsSync(coverImage.filePath)) {
-            try {
-              const buffer = fs.readFileSync(coverImage.filePath);
-              const mime = coverImage.mimeType || 'image/jpeg';
-              finalCoverUrl = `data:${mime};base64,${buffer.toString('base64')}`;
-            } catch (err) {
-              console.warn('Failed to convert scanned cover to base64:', err);
-            }
-          }
-        }
+        const finalCoverUrl = preparedCoverUrl;
 
         const createdBook = await tx.book.create({
           data: {

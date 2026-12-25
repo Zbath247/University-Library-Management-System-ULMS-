@@ -5,6 +5,7 @@ import * as crypto from 'crypto';
 import { BookService } from './book.service';
 import { bookQuerySchema, createBookSchema, updateBookSchema } from './book.schema';
 import { AuditService } from '../audit/audit.service';
+import { CloudinaryService } from '../../utils/cloudinary.service';
 
 export class BookController {
   static async search(req: Request, res: Response): Promise<void> {
@@ -242,19 +243,32 @@ export class BookController {
     }
 
     try {
-      const uploadsDir = path.resolve(process.cwd(), 'storage/uploads');
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
-      }
-
       const ext = file.mimetype.includes('png')
         ? 'png'
         : file.mimetype.includes('webp')
         ? 'webp'
         : 'jpg';
       const filename = `cover-${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
-      const filePath = path.join(uploadsDir, filename);
 
+      if (CloudinaryService.isConfigured()) {
+        const cloudinaryUrl = await CloudinaryService.uploadBuffer(file.buffer, file.mimetype, 'duc-ulms-covers');
+        res.status(201).json({
+          success: true,
+          data: {
+            filename,
+            url: cloudinaryUrl,
+            storage: 'cloudinary',
+          },
+        });
+        return;
+      }
+
+      // Fallback when Cloudinary env vars are not yet configured
+      const uploadsDir = path.resolve(process.cwd(), 'storage/uploads');
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+      const filePath = path.join(uploadsDir, filename);
       fs.writeFileSync(filePath, file.buffer);
 
       const relativeUrl = `/api/v1/uploads/${filename}`;
@@ -263,6 +277,7 @@ export class BookController {
         data: {
           filename,
           url: relativeUrl,
+          storage: 'local',
         },
       });
     } catch (err: any) {
