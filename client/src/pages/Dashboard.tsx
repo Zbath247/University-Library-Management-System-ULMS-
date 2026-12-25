@@ -743,8 +743,6 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
           >
             <div className="flex w-max gap-3 sm:gap-4 py-2">
               {spotlightTrackItems.map((book, idx) => {
-                const isFav = favoriteBookIds.includes(book.id);
-                const isAvail = (book.availability?.availableCopies ?? 0) > 0;
                 const floatClass = idx % 2 === 0 ? 'animate-float-even' : 'animate-float-odd';
                 return (
                   <div
@@ -756,18 +754,6 @@ export const Dashboard: React.FC<{ onOpenLoginModal: () => void }> = ({ onOpenLo
                       <BookCoverCard book={book} className="h-28 sm:h-32 w-full transition-transform duration-500 group-hover:scale-105" />
                       {/* Subtle Glass Shine Sweep */}
                       <div className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-shine-sweep" />
-                      {isFav && (
-                        <span className="absolute top-1.5 left-1.5 bg-rose-600/95 text-white p-1 rounded-full shadow-md">
-                          <Heart className="w-3 h-3 fill-white" />
-                        </span>
-                      )}
-                      <span
-                        className={`absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow ${
-                          isAvail ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
-                        }`}
-                      >
-                        {isAvail ? `សល់ ${book.availability?.availableCopies}` : 'អស់'}
-                      </span>
                     </div>
                     <div>
                       <h4 className="font-bold text-slate-800 text-[11px] sm:text-xs line-clamp-1 group-hover:text-duc-blue transition">
